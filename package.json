@@ -1,6 +1,6 @@
 {
   "name": "@elberpg/ex-select-modal",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Composable scroll-based column selector with modal shells for React Native / Expo",
   "main": "./src/index.ts",
   "module": "./src/index.ts",
@@ -12,12 +12,21 @@
       "types": "./src/index.ts"
     }
   },
-  "files": ["lib/", "src/"],
+  "files": [
+    "lib/",
+    "src/"
+  ],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": ["react-native", "expo", "select", "picker", "scroll"],
+  "keywords": [
+    "react-native",
+    "expo",
+    "select",
+    "picker",
+    "scroll"
+  ],
   "author": "elberpg",
   "license": "MIT",
   "repository": {
