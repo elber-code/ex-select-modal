@@ -20,6 +20,14 @@
   "keywords": ["react-native", "expo", "select", "picker", "scroll"],
   "author": "elberpg",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elber-code/ex-select-modal.git"
+  },
+  "homepage": "https://github.com/elber-code/ex-select-modal#readme",
+  "bugs": {
+    "url": "https://github.com/elber-code/ex-select-modal/issues"
+  },
   "peerDependencies": {
     "react": "*",
     "react-native": "*"
