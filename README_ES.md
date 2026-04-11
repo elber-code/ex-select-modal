@@ -5,6 +5,22 @@ Selector de columnas componible para React Native / Expo.
 
 > **English docs:** [README.md](./README.md)
 
+---
+
+## Vista previa
+
+| 1 Columna | 2 Columnas | 3 Columnas |
+|:-:|:-:|:-:|
+| ![Una columna](./screenshots/select-one-column.png) | ![Dos columnas](./screenshots/select-two-columns.png) | ![Tres columnas](./screenshots/select-three-columns.png) |
+
+Totalmente personalizable con objetos de estilos globales — sin props adicionales.
+
+| Dark ☕ | Square ⬛ |
+|:-:|:-:|
+| ![Dark select](./screenshots/theme-dark-select.png) | ![Square select](./screenshots/theme-square-select.png) |
+
+---
+
 ## Instalación
 
 ```bash

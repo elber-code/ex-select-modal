@@ -5,6 +5,22 @@ Composable scroll-column selector for React Native / Expo.
 
 > **Spanish docs:** [README_ES.md](./README_ES.md)
 
+---
+
+## Preview
+
+| 1 Column | 2 Columns | 3 Columns |
+|:-:|:-:|:-:|
+| ![One column](./screenshots/select-one-column.png) | ![Two columns](./screenshots/select-two-columns.png) | ![Three columns](./screenshots/select-three-columns.png) |
+
+Fully themeable via global style objects — no props required.
+
+| Dark ☕ | Square ⬛ |
+|:-:|:-:|
+| ![Dark select](./screenshots/theme-dark-select.png) | ![Square select](./screenshots/theme-square-select.png) |
+
+---
+
 ## Installation
 
 ```bash
