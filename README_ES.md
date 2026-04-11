@@ -1,0 +1,263 @@
+# @elberpg/ex-select-modal
+
+Selector de columnas componible para React Native / Expo.  
+1, 2 o 3 columnas de scroll independientes — sin dependencias nativas, sin necesidad de `@elberpg/ex-modal`.
+
+> **English docs:** [README.md](./README.md)
+
+## Instalación
+
+```bash
+npm install @elberpg/ex-select-modal
+```
+
+---
+
+## Concepto — patrón composable
+
+El picker de columnas y el modal son componentes independientes que se componen:
+
+```tsx
+<SelectModal visible={open} onClose={onClose} onConfirm={() => onConfirm(draft)}>
+  <Select columns={columns} value={draft} onChange={setDraft} />
+</SelectModal>
+```
+
+Esto permite controlar los estilos de cada parte de forma independiente.
+
+---
+
+## Select
+
+Picker de columnas de scroll con 1, 2 o 3 columnas independientes. Úsalo solo o dentro de cualquier modal.
+
+```tsx
+import { Select, SelectColumn } from '@elberpg/ex-select-modal';
+
+const COL_QTY: SelectColumn  = { title: 'Cant.',  values: ['1','2','3','4','5'], titleNull: '—' };
+const COL_UNIT: SelectColumn = { title: 'Unidad', values: ['kg', 'lb', 'g', 'oz'] };
+
+<Select
+  columns={[COL_QTY, COL_UNIT]}
+  value={draft}
+  onChange={setDraft}
+/>
+```
+
+### Props
+
+| Prop | Tipo | Default | Descripción |
+|------|------|---------|-------------|
+| `columns` | `SelectColumns` | — | 1, 2 o 3 columnas |
+| `value` | `(string \| null)[]` | — | Valor actual; un elemento por columna |
+| `onChange` | `(values: (string \| null)[]) => void` | — | Se llama en cada cambio de scroll |
+
+### SelectColumn
+
+```ts
+interface SelectColumn {
+  title: string;      // Título encima de la columna
+  values: string[];   // Lista de opciones
+  titleNull?: string; // Opción vacía al inicio (devuelve null al confirmar)
+}
+```
+
+**Ejemplo con opción vacía:**
+
+```tsx
+const COL_TONO: SelectColumn = {
+  title: 'Tono',
+  values: ['Claro', 'Medio', 'Oscuro'],
+  titleNull: 'Normal', // Primera opción; valor → null
+};
+```
+
+---
+
+## SelectModal — Modal nativo de RN
+
+Bottom-sheet usando el componente `Modal` de React Native.
+
+```tsx
+import { Select, SelectModal } from '@elberpg/ex-select-modal';
+
+const [open,  setOpen]  = useState(false);
+const [val,   setVal]   = useState<(string | null)[]>([null, 'kg']);
+const [draft, setDraft] = useState<(string | null)[]>([null, 'kg']);
+
+<Pressable onPress={() => { setDraft(val); setOpen(true); }}>
+  <Text>{val.filter(Boolean).join(' · ') || 'Seleccionar...'}</Text>
+</Pressable>
+
+<SelectModal
+  visible={open}
+  onClose={() => setOpen(false)}
+  onConfirm={() => { setVal(draft); setOpen(false); }}
+  title="Cantidad y unidad"
+  clearable
+  onClear={() => { setVal([null, null]); setOpen(false); }}
+>
+  <Select columns={[COL_QTY, COL_UNIT]} value={draft} onChange={setDraft} />
+</SelectModal>
+```
+
+---
+
+## SelectModalOverlay — Overlay por estilos
+
+Mismo API que `SelectModal` pero usa `position: absolute` en vez del `Modal` nativo.  
+Evita conflictos con toasts, sheets y otros overlays. Debe colocarse en el nivel raíz.
+
+```tsx
+import { Select, SelectModalOverlay } from '@elberpg/ex-select-modal';
+
+<SelectModalOverlay
+  visible={open}
+  onClose={() => setOpen(false)}
+  onConfirm={() => { setVal(draft); setOpen(false); }}
+  title="Cantidad y unidad"
+>
+  <Select columns={[COL_QTY, COL_UNIT]} value={draft} onChange={setDraft} />
+</SelectModalOverlay>
+```
+
+---
+
+## Props del modal — `SelectModalProps`
+
+Compartidas por `SelectModal` y `SelectModalOverlay`.
+
+| Prop | Tipo | Default | Descripción |
+|------|------|---------|-------------|
+| `visible` | `boolean` | — | Muestra u oculta el modal |
+| `onClose` | `() => void` | — | Se llama al tocar el backdrop o Cancelar |
+| `onConfirm` | `() => void` | — | Se llama al tocar Confirmar |
+| `children` | `ReactNode` | — | El `<Select>` a renderizar dentro |
+| `title` | `string` | — | Título del modal |
+| `confirmLabel` | `string` | `'Confirm'` | Texto del botón confirmar |
+| `cancelLabel` | `string` | `'Cancel'` | Texto del botón cancelar |
+| `clearable` | `boolean` | `false` | Mostrar botón limpiar |
+| `clearLabel` | `string` | `'Clear'` | Texto del botón limpiar |
+| `onClear` | `() => void` | — | Se llama al limpiar |
+| `btnConfirm` | `({ onPress }) => ReactNode` | — | Reemplaza el botón Confirmar |
+| `btnCancel` | `({ onPress }) => ReactNode` | — | Reemplaza el botón Cancelar |
+| `btnClear` | `({ onPress }) => ReactNode` | — | Reemplaza el botón Limpiar |
+
+---
+
+## Valor devuelto
+
+`onConfirm` se llama sin argumentos — capturas el valor desde tu propio estado draft.  
+`null` en el array significa que la opción `titleNull` está seleccionada en esa columna.
+
+```tsx
+const [draft, setDraft] = useState<(string | null)[]>([null, 'kg']);
+
+<SelectModal onConfirm={() => { setVal(draft); setOpen(false); }}>
+  <Select columns={[COL_QTY, COL_UNIT]} value={draft} onChange={setDraft} />
+</SelectModal>
+
+// draft[0] → null si titleNull seleccionado, o el string del valor
+// draft[1] → 'kg' | 'lb' | ...
+```
+
+---
+
+## Estilos globales
+
+Dos objetos de estilos separados: uno para el picker y otro para el shell del modal.
+
+### `ExSelect.styles` — picker (columnas de scroll)
+
+```ts
+import { ExSelect } from '@elberpg/ex-select-modal';
+
+ExSelect.styles.selectedColor   = '#0a84ff';
+ExSelect.styles.unselectedColor = '#8e8e93';
+ExSelect.styles.itemHeight      = 52;
+ExSelect.styles.fontFamily      = 'Georgia';
+ExSelect.styles.lineColor       = '#3a3a3c';
+ExSelect.styles.columnTitle     = { fontSize: 11, color: '#888', textTransform: 'uppercase' };
+```
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `selectedColor` | `string` | Color del ítem seleccionado |
+| `unselectedColor` | `string` | Color de ítems no seleccionados |
+| `itemHeight` | `number` | Altura de cada fila en px |
+| `fontFamily` | `string` | Familia tipográfica del texto del scroll |
+| `lineColor` | `string` | Color de las dos líneas indicadoras de selección |
+| `columnTitle` | `TextStyle` | Etiqueta encima de cada columna |
+
+### `ExSelectModal.styles` — shell del modal
+
+```ts
+import { ExSelectModal } from '@elberpg/ex-select-modal';
+
+ExSelectModal.styles.card = {
+  backgroundColor: '#1c1c1e',
+  borderTopLeftRadius: 28,
+  borderTopRightRadius: 28,
+};
+ExSelectModal.styles.title          = { fontSize: 17, fontWeight: '700', color: '#fff' };
+ExSelectModal.styles.btnConfirm     = { backgroundColor: '#0a84ff' };
+ExSelectModal.styles.btnConfirmText = { fontSize: 15, fontWeight: '600', color: '#fff' };
+ExSelectModal.styles.backdropColor  = 'rgba(0,0,0,0.65)';
+```
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `card` | `ViewStyle` | Tarjeta principal (fondo, radio, padding) |
+| `pill` | `ViewStyle` | Pastilla de arrastre |
+| `title` | `TextStyle` | Título del modal (fontSize, color, fontFamily…) |
+| `headerBorder` | `ViewStyle` | Separador debajo del título |
+| `btnConfirm` | `ViewStyle` | Contenedor botón Confirmar |
+| `btnCancel` | `ViewStyle` | Contenedor botón Cancelar |
+| `btnClear` | `ViewStyle` | Contenedor botón Limpiar |
+| `btnConfirmText` | `TextStyle` | Texto botón Confirmar |
+| `btnCancelText` | `TextStyle` | Texto botón Cancelar |
+| `btnClearText` | `TextStyle` | Texto botón Limpiar |
+| `backdropColor` | `string` | Color + opacidad del backdrop (`rgba(…)`) |
+
+---
+
+## Ejemplo con botón personalizado
+
+```tsx
+<SelectModal
+  btnConfirm={({ onPress }) => (
+    <Pressable onPress={onPress} style={{ backgroundColor: '#0a84ff', borderRadius: 12, flex: 1, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: '#fff', fontWeight: '700' }}>Listo</Text>
+    </Pressable>
+  )}
+>
+  <Select columns={[COL_UNIT]} value={draft} onChange={setDraft} />
+</SelectModal>
+```
+
+---
+
+## Regla importante
+
+Coloca los modales **fuera** de cualquier `ScrollView`.
+
+```tsx
+// ✅ Correcto
+return (
+  <>
+    <SafeAreaView>
+      <ScrollView>...</ScrollView>
+    </SafeAreaView>
+    <SelectModal visible={open} onClose={onClose} onConfirm={onConfirm}>
+      <Select columns={columns} value={draft} onChange={setDraft} />
+    </SelectModal>
+  </>
+);
+
+// ❌ Incorrecto — el modal se desplazará con el scroll
+return (
+  <ScrollView>
+    <SelectModal visible={open} .../>
+  </ScrollView>
+);
+```
