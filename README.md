@@ -3,6 +3,10 @@
 Composable scroll-column selector for React Native / Expo.  
 1, 2, or 3 independent drum-scroll columns — no native dependencies, no `@elberpg/ex-modal` required.
 
+[![npm version](https://img.shields.io/npm/v/@elberpg/ex-select-modal.svg)](https://www.npmjs.com/package/@elberpg/ex-select-modal)
+[![license](https://img.shields.io/npm/l/@elberpg/ex-select-modal.svg)](./LICENSE)
+[![platform](https://img.shields.io/badge/platform-React%20Native%20%7C%20Expo-blue.svg)](https://reactnative.dev)
+
 > **Spanish docs:** [README_ES.md](./README_ES.md)
 
 ---

@@ -3,6 +3,10 @@
 Selector de columnas componible para React Native / Expo.  
 1, 2 o 3 columnas de scroll independientes — sin dependencias nativas, sin necesidad de `@elberpg/ex-modal`.
 
+[![npm version](https://img.shields.io/npm/v/@elberpg/ex-select-modal.svg)](https://www.npmjs.com/package/@elberpg/ex-select-modal)
+[![license](https://img.shields.io/npm/l/@elberpg/ex-select-modal.svg)](./LICENSE)
+[![platform](https://img.shields.io/badge/platform-React%20Native%20%7C%20Expo-blue.svg)](https://reactnative.dev)
+
 > **English docs:** [README.md](./README.md)
 
 ---
