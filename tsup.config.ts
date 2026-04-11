@@ -8,7 +8,7 @@ export default defineConfig({
   outExtension({ format }) {
     return { js: format === 'cjs' ? '.js' : '.mjs' };
   },
-  external: ['react', 'react-native', '@elberpg/ex-modal'],
+  external: ['react', 'react-native'],
   jsx: 'preserve',
   sourcemap: true,
   clean: true,
