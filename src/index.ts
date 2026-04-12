@@ -7,6 +7,8 @@ export { ExSelect, ExSelectModal } from './theme';
 export type { ExSelectStylesDef, ExSelectModalStylesDef } from './theme';
 
 export type {
+  SelectItem,
+  SelectItemInput,
   SelectColumn,
   SelectColumns,
   SelectProps,

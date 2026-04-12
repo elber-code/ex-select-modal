@@ -54,8 +54,8 @@ Scroll-column picker with 1, 2, or 3 independent columns. Use standalone or insi
 ```tsx
 import { Select, SelectColumn } from '@elberpg/ex-select-modal';
 
-const COL_QTY: SelectColumn  = { title: 'Qty',  values: ['1','2','3','4','5'], titleNull: '—' };
-const COL_UNIT: SelectColumn = { title: 'Unit', values: ['kg', 'lb', 'g', 'oz'] };
+const COL_QTY:  SelectColumn = { title: 'Qty',  items: ['1','2','3','4','5'], titleNull: '—' };
+const COL_UNIT: SelectColumn = { title: 'Unit', items: ['kg', 'lb', 'g', 'oz'] };
 
 <Select
   columns={[COL_QTY, COL_UNIT]}
@@ -70,25 +70,114 @@ const COL_UNIT: SelectColumn = { title: 'Unit', values: ['kg', 'lb', 'g', 'oz'] 
 |------|------|---------|-------------|
 | `columns` | `SelectColumns` | — | 1, 2, or 3 column definitions |
 | `value` | `(string \| null)[]` | — | Current value; one element per column |
-| `onChange` | `(values: (string \| null)[]) => void` | — | Called on every scroll change |
+| `onChange` | `(values: (string \| null)[], item?: SelectItem \| null) => void` | — | Called on every scroll change |
 
-### SelectColumn
+---
+
+## SelectColumn
 
 ```ts
 interface SelectColumn {
-  title: string;      // Label above the column
-  values: string[];   // List of options
-  titleNull?: string; // Null option shown first (column returns null when selected)
+  title:       string;            // Label above the column
+  items:       SelectItemInput[]; // string or { label, value, extra? }
+  titleNull?:  string;            // Null option shown first (returns null when selected)
+  renderItem?: (item: SelectItem, selected: boolean) => ReactNode; // Custom row render
 }
 ```
 
-**Example with null option:**
+### Plain strings (simple case)
+
+```tsx
+const COL_UNIT: SelectColumn = {
+  title: 'Unit',
+  items: ['kg', 'lb', 'g', 'oz'],
+};
+```
+
+### Label / value objects
+
+Show a long label in the picker but store a short `value` in state:
+
+```tsx
+const COL_UNIT: SelectColumn = {
+  title: 'Unit',
+  items: [
+    { label: 'Kilograms', value: 'kg' },
+    { label: 'Pounds',    value: 'lb' },
+    { label: 'Grams',     value: 'g'  },
+  ],
+};
+
+// onChange receives:
+// values → ['kg']               short value — what you store
+// item   → { label: 'Kilograms', value: 'kg' }  full object
+<Select
+  columns={[COL_UNIT]}
+  value={draft}
+  onChange={(values, item) => {
+    setDraft(values);
+    console.log(item?.label); // 'Kilograms'
+  }}
+/>
+```
+
+### Extra metadata + renderItem
+
+Use `extra` to attach any data (icons, symbols, flags…) and `renderItem` to fully control how each row looks:
+
+```tsx
+const COL_CURRENCY: SelectColumn = {
+  title: 'Currency',
+  items: [
+    { label: 'Dollar',  value: 'USD', extra: { icon: '🇺🇸', symbol: '$' } },
+    { label: 'Euro',    value: 'EUR', extra: { icon: '🇪🇺', symbol: '€' } },
+    { label: 'Peso MX', value: 'MXN', extra: { icon: '🇲🇽', symbol: '$' } },
+  ],
+  renderItem: (item, selected) => {
+    const ex = item.extra as { icon: string; symbol: string };
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text>{ex.icon}</Text>
+        <Text style={{ flex: 1, color: selected ? '#111' : '#999', fontWeight: selected ? '600' : '400' }}>
+          {item.label}
+        </Text>
+        <Text style={{ color: selected ? '#2563eb' : '#bbb' }}>{ex.symbol}</Text>
+      </View>
+    );
+  },
+};
+
+// onChange still gives you the plain value + full item:
+<Select
+  columns={[COL_CURRENCY]}
+  value={draft}
+  onChange={(values, item) => {
+    setDraft(values);
+    // values[0] → 'USD'
+    // item.extra → { icon: '🇺🇸', symbol: '$' }
+  }}
+/>
+```
+
+### `SelectItem` type
+
+```ts
+interface SelectItem {
+  label:  string;   // Text shown in the column
+  value:  string;   // Value stored in state
+  extra?: unknown;  // Any metadata you need (icon, color, symbol…)
+}
+
+type SelectItemInput = string | SelectItem; // both forms are valid in items[]
+```
+
+### titleNull — null option
 
 ```tsx
 const COL_SHADE: SelectColumn = {
   title: 'Shade',
-  values: ['Light', 'Medium', 'Dark'],
-  titleNull: 'None', // First option; value → null
+  items: ['Light', 'Medium', 'Dark'],
+  titleNull: 'None', // First option — column returns null when selected
 };
 ```
 
@@ -165,21 +254,20 @@ Shared by `SelectModal` and `SelectModalOverlay`.
 
 ---
 
-## Return value
+## onChange — parameter flow
 
-`onConfirm` is called with no arguments — you capture the value from your own draft state.  
-`null` in the array means the `titleNull` option is selected for that column.
-
-```tsx
-const [draft, setDraft] = useState<(string | null)[]>([null, 'kg']);
-
-<SelectModal onConfirm={() => { setVal(draft); setOpen(false); }}>
-  <Select columns={[COL_QTY, COL_UNIT]} value={draft} onChange={setDraft} />
-</SelectModal>
-
-// draft[0] → null if titleNull is selected, or the selected string
-// draft[1] → 'kg' | 'lb' | ...
 ```
+items: [{ label: 'Kilograms', value: 'kg', extra: {...} }, ...]
+         │
+         │  user scrolls
+         ▼
+onChange(values, item)
+  values  →  ['kg']                              one value per column (what you store)
+  item    →  { label: 'Kilograms', value: 'kg' } the item that just changed (optional)
+```
+
+- `values[i]` — the short `value` string (or `null` if `titleNull` is selected)
+- `item` — the full `SelectItem` that just changed; use it to read `label` or `extra`
 
 ---
 

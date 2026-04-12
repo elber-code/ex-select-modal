@@ -7,15 +7,19 @@ import {
   Text,
   View,
 } from 'react-native';
+import { SelectItem } from './types';
 
 interface ColumnPickerProps {
-  /** All options, including null if titleNull was provided */
-  items: (string | null)[];
-  /** Text to display when the item is null */
+  /** Normalized items — null represents the titleNull option */
+  items: (SelectItem | null)[];
+  /** Text to display for the null option */
   nullLabel: string;
-  /** Currently selected value */
+  /** Currently selected value string (null = titleNull selected) */
   value: string | null;
-  onChange: (val: string | null) => void;
+  /** Called when the selected value changes */
+  onChange: (val: string | null, item: SelectItem | null) => void;
+  /** Optional custom renderer — return null to use the default label text */
+  renderItem?: (item: SelectItem, selected: boolean) => React.ReactNode;
   itemHeight?: number;
   selectedColor?: string;
   unselectedColor?: string;
@@ -28,11 +32,18 @@ function clamp(v: number, min: number, max: number) {
   return Math.max(min, Math.min(v, max));
 }
 
+function findIndex(items: (SelectItem | null)[], value: string | null): number {
+  return items.findIndex((item) =>
+    item === null ? value === null : item.value === value,
+  );
+}
+
 export function ColumnPicker({
   items,
   nullLabel,
   value,
   onChange,
+  renderItem,
   itemHeight = 48,
   selectedColor = '#111',
   unselectedColor = '#111',
@@ -43,15 +54,13 @@ export function ColumnPicker({
   const [containerHeight, setContainerHeight] = useState(itemHeight * 3);
   const spacing = containerHeight / 2 - itemHeight / 2;
 
-  // Local state for immediate color feedback after release
   const [localValue, setLocalValue] = useState<string | null>(value);
   useEffect(() => { setLocalValue(value); }, [value]);
 
-  const initialIndex = Math.max(0, items.indexOf(value));
+  const initialIndex = Math.max(0, findIndex(items, value));
   const translateY = useRef(new Animated.Value(-initialIndex * itemHeight)).current;
   const currentIndex = useRef(initialIndex);
 
-  // Refs to prevent stale closures in PanResponder
   const itemsRef      = useRef(items);
   const itemHeightRef = useRef(itemHeight);
   const onChangeRef   = useRef(onChange);
@@ -78,9 +87,10 @@ export function ColumnPicker({
         const moved = Math.round(-g.dy / h);
         const newIndex = clamp(currentIndex.current + moved, 0, s - 1);
         currentIndex.current = newIndex;
-        const newVal = itemsRef.current[newIndex];
+        const newItem = itemsRef.current[newIndex];
+        const newVal = newItem === null ? null : newItem.value;
         setLocalValue(newVal);
-        onChangeRef.current(newVal);
+        onChangeRef.current(newVal, newItem ?? null);
         snapTo(newIndex);
       },
     }),
@@ -95,9 +105,8 @@ export function ColumnPicker({
     }).start();
   }
 
-  // Sync when the external value changes
   useEffect(() => {
-    const newIndex = Math.max(0, items.indexOf(value));
+    const newIndex = Math.max(0, findIndex(items, value));
     if (newIndex !== currentIndex.current) {
       currentIndex.current = newIndex;
       snapTo(newIndex);
@@ -111,7 +120,6 @@ export function ColumnPicker({
 
   return (
     <View style={styles.root} onLayout={onLayout}>
-      {/* Selection lines */}
       <View style={[styles.line, { top: spacing, backgroundColor: lineColor }]} pointerEvents="none" />
       <View style={[styles.line, { top: spacing + itemHeight, backgroundColor: lineColor }]} pointerEvents="none" />
 
@@ -120,24 +128,29 @@ export function ColumnPicker({
           style={[styles.list, { paddingVertical: spacing, transform: [{ translateY }] }]}
         >
           {items.map((item, i) => {
-            const selected = item === localValue;
-            const label = item === null ? nullLabel : item;
+            const selected = item === null ? localValue === null : item.value === localValue;
+            const label = item === null ? nullLabel : item.label;
+
+            const customNode = item !== null && renderItem ? renderItem(item, selected) : null;
+
             return (
               <View key={i} style={[styles.item, { height: itemHeight }]}>
-                <Text
-                  style={[
-                    styles.label,
-                    {
-                      fontSize,
-                      fontFamily,
-                      color: selected ? selectedColor : unselectedColor,
-                      opacity: selected ? 1 : 0.3,
-                      fontWeight: selected ? '600' : '300',
-                    },
-                  ]}
-                >
-                  {label}
-                </Text>
+                {customNode ?? (
+                  <Text
+                    style={[
+                      styles.label,
+                      {
+                        fontSize,
+                        fontFamily,
+                        color: selected ? selectedColor : unselectedColor,
+                        opacity: selected ? 1 : 0.3,
+                        fontWeight: selected ? '600' : '300',
+                      },
+                    ]}
+                  >
+                    {label}
+                  </Text>
+                )}
               </View>
             );
           })}
@@ -148,11 +161,11 @@ export function ColumnPicker({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, alignSelf: 'stretch', position: 'relative' },
+  root:     { flex: 1, alignSelf: 'stretch', position: 'relative' },
   overflow: { flex: 1, overflow: 'hidden' },
-  list: { flexDirection: 'column' },
-  item: { alignItems: 'center', justifyContent: 'center', width: '100%' },
-  label: { textAlign: 'center' },
+  list:     { flexDirection: 'column' },
+  item:     { alignItems: 'center', justifyContent: 'center', width: '100%' },
+  label:    { textAlign: 'center' },
   line: {
     position: 'absolute', left: 4, right: 4,
     height: StyleSheet.hairlineWidth,

@@ -54,8 +54,8 @@ Picker de columnas de scroll con 1, 2 o 3 columnas independientes. Úsalo solo o
 ```tsx
 import { Select, SelectColumn } from '@elberpg/ex-select-modal';
 
-const COL_QTY: SelectColumn  = { title: 'Cant.',  values: ['1','2','3','4','5'], titleNull: '—' };
-const COL_UNIT: SelectColumn = { title: 'Unidad', values: ['kg', 'lb', 'g', 'oz'] };
+const COL_QTY:  SelectColumn = { title: 'Cant.',  items: ['1','2','3','4','5'], titleNull: '—' };
+const COL_UNIT: SelectColumn = { title: 'Unidad', items: ['kg', 'lb', 'g', 'oz'] };
 
 <Select
   columns={[COL_QTY, COL_UNIT]}
@@ -70,25 +70,114 @@ const COL_UNIT: SelectColumn = { title: 'Unidad', values: ['kg', 'lb', 'g', 'oz'
 |------|------|---------|-------------|
 | `columns` | `SelectColumns` | — | 1, 2 o 3 columnas |
 | `value` | `(string \| null)[]` | — | Valor actual; un elemento por columna |
-| `onChange` | `(values: (string \| null)[]) => void` | — | Se llama en cada cambio de scroll |
+| `onChange` | `(values: (string \| null)[], item?: SelectItem \| null) => void` | — | Se llama en cada cambio de scroll |
 
-### SelectColumn
+---
+
+## SelectColumn
 
 ```ts
 interface SelectColumn {
-  title: string;      // Título encima de la columna
-  values: string[];   // Lista de opciones
-  titleNull?: string; // Opción vacía al inicio (devuelve null al confirmar)
+  title:       string;            // Título encima de la columna
+  items:       SelectItemInput[]; // string o { label, value, extra? }
+  titleNull?:  string;            // Opción vacía al inicio (devuelve null al seleccionarse)
+  renderItem?: (item: SelectItem, selected: boolean) => ReactNode; // Render personalizado
 }
 ```
 
-**Ejemplo con opción vacía:**
+### Strings simples
+
+```tsx
+const COL_UNIT: SelectColumn = {
+  title: 'Unidad',
+  items: ['kg', 'lb', 'g', 'oz'],
+};
+```
+
+### Objetos label / value
+
+Muestra un label largo en el picker pero guarda un `value` corto en el estado:
+
+```tsx
+const COL_UNIT: SelectColumn = {
+  title: 'Unidad',
+  items: [
+    { label: 'Kilogramos', value: 'kg' },
+    { label: 'Libras',     value: 'lb' },
+    { label: 'Gramos',     value: 'g'  },
+  ],
+};
+
+// onChange recibe:
+// values → ['kg']                   valor corto — lo que guardas
+// item   → { label: 'Kilogramos', value: 'kg' }  objeto completo
+<Select
+  columns={[COL_UNIT]}
+  value={draft}
+  onChange={(values, item) => {
+    setDraft(values);
+    console.log(item?.label); // 'Kilogramos'
+  }}
+/>
+```
+
+### Extra + renderItem
+
+Usa `extra` para adjuntar cualquier dato (iconos, símbolos, banderas…) y `renderItem` para controlar totalmente cómo se ve cada fila:
+
+```tsx
+const COL_MONEDA: SelectColumn = {
+  title: 'Moneda',
+  items: [
+    { label: 'Dólar',   value: 'USD', extra: { icon: '🇺🇸', symbol: '$' } },
+    { label: 'Euro',    value: 'EUR', extra: { icon: '🇪🇺', symbol: '€' } },
+    { label: 'Peso MX', value: 'MXN', extra: { icon: '🇲🇽', symbol: '$' } },
+  ],
+  renderItem: (item, selected) => {
+    const ex = item.extra as { icon: string; symbol: string };
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text>{ex.icon}</Text>
+        <Text style={{ flex: 1, color: selected ? '#111' : '#999', fontWeight: selected ? '600' : '400' }}>
+          {item.label}
+        </Text>
+        <Text style={{ color: selected ? '#2563eb' : '#bbb' }}>{ex.symbol}</Text>
+      </View>
+    );
+  },
+};
+
+// onChange sigue dando el value corto + el item completo:
+<Select
+  columns={[COL_MONEDA]}
+  value={draft}
+  onChange={(values, item) => {
+    setDraft(values);
+    // values[0]   → 'USD'
+    // item.extra  → { icon: '🇺🇸', symbol: '$' }
+  }}
+/>
+```
+
+### Tipo `SelectItem`
+
+```ts
+interface SelectItem {
+  label:  string;   // Texto mostrado en la columna
+  value:  string;   // Valor guardado en el estado
+  extra?: unknown;  // Cualquier metadata (icono, color, símbolo…)
+}
+
+type SelectItemInput = string | SelectItem; // ambas formas son válidas en items[]
+```
+
+### titleNull — opción vacía
 
 ```tsx
 const COL_TONO: SelectColumn = {
   title: 'Tono',
-  values: ['Claro', 'Medio', 'Oscuro'],
-  titleNull: 'Normal', // Primera opción; valor → null
+  items: ['Claro', 'Medio', 'Oscuro'],
+  titleNull: 'Normal', // Primera opción — la columna devuelve null al seleccionarse
 };
 ```
 
@@ -165,21 +254,20 @@ Compartidas por `SelectModal` y `SelectModalOverlay`.
 
 ---
 
-## Valor devuelto
+## onChange — flujo de parámetros
 
-`onConfirm` se llama sin argumentos — capturas el valor desde tu propio estado draft.  
-`null` en el array significa que la opción `titleNull` está seleccionada en esa columna.
-
-```tsx
-const [draft, setDraft] = useState<(string | null)[]>([null, 'kg']);
-
-<SelectModal onConfirm={() => { setVal(draft); setOpen(false); }}>
-  <Select columns={[COL_QTY, COL_UNIT]} value={draft} onChange={setDraft} />
-</SelectModal>
-
-// draft[0] → null si titleNull seleccionado, o el string del valor
-// draft[1] → 'kg' | 'lb' | ...
 ```
+items: [{ label: 'Kilogramos', value: 'kg', extra: {...} }, ...]
+         │
+         │  usuario scrollea
+         ▼
+onChange(values, item)
+  values  →  ['kg']                               un value por columna (lo que guardas)
+  item    →  { label: 'Kilogramos', value: 'kg' } el item que acaba de cambiar (opcional)
+```
+
+- `values[i]` — el string `value` corto (o `null` si `titleNull` está seleccionado)
+- `item` — el `SelectItem` completo que acaba de cambiar; úsalo para leer `label` o `extra`
 
 ---
 
