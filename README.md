@@ -33,6 +33,40 @@ npm install @elberpg/ex-select-modal
 
 ---
 
+## Compatibility and development
+
+Release `2.1.1` is checked with **React 19.3.1**, **React Native 0.88.0** and **Node.js 24**. These are development/test dependencies; the consuming app supplies React and React Native through peer dependencies. The existing broad peer ranges do not certify every version combination.
+
+Checks include TypeScript, Jest component/regression tests, ESM/CommonJS builds, installation of the generated tarballs in a separate consumer, and Android/iOS Metro bundles. Native gestures, safe-area layout and appearance on physical Android/iOS devices still need device testing; unit tests do not establish full Expo SDK compatibility.
+
+Metro uses the `react-native` entry pointing to `src/`; other bundlers use compiled ESM (`lib/index.mjs`) or CommonJS (`lib/index.cjs`) and generated TypeScript declarations.
+
+```bash
+nvm use
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm pack
+```
+
+The development toolchain uses TypeScript 6 because declaration generation with tsup 9 is not compatible with TypeScript 7's compiler API. `npm pack` and `npm publish` run `prepack`, which requires types, tests and build to pass. Authenticate with the npm account authorized for `@elberpg` before publishing:
+
+```bash
+npm login
+npm whoami
+npm publish --dry-run
+npm publish --access public
+```
+
+Development dependencies still inherit npm advisories for `braces` and `sprintf-js` from the upstream Jest/Metro toolchain; the latest published versions of those packages do not resolve them. No runtime dependency is bundled or added. Check `npm audit` before release; do not force a downgrade of React Native or Jest to silence the report.
+
+### Changes in 2.1.1
+
+Uncontrolled multi-column selections retain previous choices. Empty columns no longer crash; option changes reposition the wheel, and interrupted overlay closes no longer unmount reopened content.
+
+Packaging includes compiled artifacts, sources, both READMEs, screenshots and the MIT license. See [CHANGELOG.md](./CHANGELOG.md).
+
 ## Concept — composable pattern
 
 The column picker and the modal are independent components. You compose them:

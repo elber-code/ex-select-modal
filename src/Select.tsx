@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ColumnPicker } from './ColumnPicker';
 import { ExSelect } from './theme';
@@ -27,18 +27,24 @@ function normalize(input: SelectItemInput): SelectItem {
 export function Select({ columns, value, onChange }: SelectProps) {
   const t = ExSelect.styles;
 
-  // Derive default draft values from columns
+  const [internalValue, setInternalValue] = useState<(string | null)[]>([]);
+
+  // Derive draft values from controlled values or the current internal selection.
   const draft: (string | null)[] = columns.map((col, i) => {
     const provided = value?.[i];
     if (provided !== undefined) return provided;
-    return col.titleNull !== undefined ? null : (normalize(col.items[0]).value ?? null);
+    const stored = internalValue[i];
+    if (value === undefined && stored !== undefined && (
+      (stored === null && col.titleNull !== undefined) ||
+      col.items.some((item) => normalize(item).value === stored)
+    )) return stored;
+    return col.titleNull !== undefined ? null : (col.items[0] === undefined ? null : normalize(col.items[0]).value);
   });
 
   function setColumnValue(colIndex: number, val: string | null, item: SelectItem | null) {
-    const nextValues: (string | null)[] = value ? [...value] : columns.map((col) =>
-      col.titleNull !== undefined ? null : normalize(col.items[0]).value ?? null,
-    );
+    const nextValues = [...draft];
     nextValues[colIndex] = val;
+    if (value === undefined) setInternalValue(nextValues);
     onChange(nextValues, item);
   }
 

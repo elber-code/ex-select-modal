@@ -78,12 +78,14 @@ export function ColumnPicker({
       onPanResponderMove: (_e, g) => {
         const h = itemHeightRef.current;
         const s = itemsRef.current.length;
+        if (s === 0) return;
         const rawY = g.dy - currentIndex.current * h;
         translateY.setValue(clamp(rawY, -(s - 1) * h - h / 2, h / 2));
       },
       onPanResponderRelease: (_e, g) => {
         const h = itemHeightRef.current;
         const s = itemsRef.current.length;
+        if (s === 0) return;
         const moved = Math.round(-g.dy / h);
         const newIndex = clamp(currentIndex.current + moved, 0, s - 1);
         currentIndex.current = newIndex;
@@ -107,12 +109,10 @@ export function ColumnPicker({
 
   useEffect(() => {
     const newIndex = Math.max(0, findIndex(items, value));
-    if (newIndex !== currentIndex.current) {
-      currentIndex.current = newIndex;
-      snapTo(newIndex);
-    }
+    currentIndex.current = newIndex;
+    snapTo(newIndex);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [value, items, itemHeight]);
 
   const onLayout = (e: LayoutChangeEvent) => {
     setContainerHeight(e.nativeEvent.layout.height);

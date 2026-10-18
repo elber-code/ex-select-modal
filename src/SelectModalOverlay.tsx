@@ -38,19 +38,18 @@ export function SelectModalOverlay({
   const [mounted, setMounted] = useState(visible);
 
   useEffect(() => {
-    if (visible) {
-      setMounted(true);
-      Animated.parallel([
-        Animated.timing(fadeAnim,  { toValue: 1, duration: 220, useNativeDriver: true }),
-        Animated.spring(slideAnim, { toValue: 0, damping: 20, stiffness: 200, useNativeDriver: true }),
-      ]).start();
-    } else {
-      Animated.parallel([
-        Animated.timing(fadeAnim,  { toValue: 0, duration: 200, useNativeDriver: true }),
-        Animated.timing(slideAnim, { toValue: 400, duration: 200, useNativeDriver: true }),
-      ]).start(() => setMounted(false));
-    }
-  }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (visible) setMounted(true);
+    const transition = Animated.parallel([
+      Animated.timing(fadeAnim, { toValue: visible ? 1 : 0, duration: visible ? 220 : 200, useNativeDriver: true }),
+      visible
+        ? Animated.spring(slideAnim, { toValue: 0, damping: 20, stiffness: 200, useNativeDriver: true })
+        : Animated.timing(slideAnim, { toValue: 400, duration: 200, useNativeDriver: true }),
+    ]);
+    transition.start(({ finished }) => {
+      if (finished && !visible) setMounted(false);
+    });
+    return () => transition.stop();
+  }, [visible, fadeAnim, slideAnim]);
 
   if (!mounted) return null;
 

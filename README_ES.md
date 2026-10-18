@@ -33,6 +33,40 @@ npm install @elberpg/ex-select-modal
 
 ---
 
+## Compatibilidad y desarrollo
+
+La versión `2.1.1` se verifica con **React 19.3.1**, **React Native 0.88.0** y **Node.js 24**. Son dependencias de desarrollo/pruebas; la aplicación consumidora aporta React y React Native mediante peer dependencies. Los rangos amplios existentes no certifican todas las combinaciones de versiones.
+
+Las comprobaciones incluyen TypeScript, pruebas de componentes/regresión con Jest, compilación ESM/CommonJS, instalación de los tarballs en un consumidor independiente y bundles Metro para Android/iOS. Quedan por validar gestos nativos, áreas seguras y apariencia en dispositivos físicos Android/iOS; las pruebas unitarias no acreditan compatibilidad completa con cada SDK de Expo.
+
+Metro utiliza la entrada `react-native` que apunta a `src/`; otros bundlers utilizan ESM compilado (`lib/index.mjs`) o CommonJS (`lib/index.cjs`), con declaraciones TypeScript generadas.
+
+```bash
+nvm use
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm pack
+```
+
+Se utiliza TypeScript 6 porque la generación de declaraciones con tsup 9 no es compatible con la API de compilador de TypeScript 7. `npm pack` y `npm publish` ejecutan `prepack`, que exige tipos, pruebas y compilación correctos. Antes de publicar, iniciar sesión con la cuenta npm autorizada para `@elberpg`:
+
+```bash
+npm login
+npm whoami
+npm publish --dry-run
+npm publish --access public
+```
+
+Las dependencias de desarrollo heredan avisos npm de `braces` y `sprintf-js` mediante las herramientas Jest/Metro; sus últimas versiones publicadas no los resuelven. No se agrega ni empaqueta ninguna dependencia de ejecución. Revisar `npm audit` antes de publicar; no forzar una bajada de React Native o Jest para ocultar el informe.
+
+### Cambios en 2.1.1
+
+Las selecciones sin value controlado conservan los valores de las otras columnas. Las columnas vacías no fallan; los cambios de opciones reposicionan la rueda y un cierre interrumpido no desmonta el contenido reabierto.
+
+El paquete incluye archivos compilados, fuentes, ambos README, capturas y la licencia MIT. Ver [CHANGELOG.md](./CHANGELOG.md).
+
 ## Concepto — patrón composable
 
 El picker de columnas y el modal son componentes independientes que se componen:
