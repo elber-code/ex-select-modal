@@ -36,6 +36,8 @@ export function SelectModal({
       animationType="slide"
       statusBarTranslucent
       onRequestClose={onClose}
+      // Without this, iOS only allows the modal in portrait and rotates a landscape app
+      supportedOrientations={['portrait', 'portrait-upside-down', 'landscape-left', 'landscape-right']}
     >
       <View style={styles.container}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />

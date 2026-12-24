@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View, BackHandler } from 'react-native';
 import { ExSelectModal } from './theme';
 import { SelectModalProps } from './types';
 
@@ -50,6 +50,19 @@ export function SelectModalOverlay({
     });
     return () => transition.stop();
   }, [visible, fadeAnim, slideAnim]);
+
+  // Android: the back button closes the overlay instead of leaving the screen
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
+  useEffect(() => {
+    if (!visible) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!onCloseRef.current) return false;
+      onCloseRef.current();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [visible]);
 
   if (!mounted) return null;
 

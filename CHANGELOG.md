@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.2
+
+- iOS: the native modal now allows landscape, so it no longer rotates a landscape app to portrait.
+- Android: the back button now closes the overlay instead of leaving the screen.
+- Checked on Android (foldable emulator) and iOS simulator with Expo 58.
+
 ## 2.1.1
 
 - Uncontrolled multi-column selections retain previous choices. Empty columns no longer crash; option changes reposition the wheel, and interrupted overlay closes no longer unmount reopened content.

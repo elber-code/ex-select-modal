@@ -35,7 +35,7 @@ npm install @elberpg/ex-select-modal
 
 ## Compatibilidad y desarrollo
 
-La versión `2.1.1` se verifica con **React 19.3.1**, **React Native 0.88.0** y **Node.js 24**. Son dependencias de desarrollo/pruebas; la aplicación consumidora aporta React y React Native mediante peer dependencies. Los rangos amplios existentes no certifican todas las combinaciones de versiones.
+La versión `2.1.2` se verifica con **React 19.3.1**, **React Native 0.88.0** y **Node.js 24**. Son dependencias de desarrollo/pruebas; la aplicación consumidora aporta React y React Native mediante peer dependencies. Los rangos amplios existentes no certifican todas las combinaciones de versiones.
 
 Las comprobaciones incluyen TypeScript, pruebas de componentes/regresión con Jest, compilación ESM/CommonJS, instalación de los tarballs en un consumidor independiente y bundles Metro para Android/iOS. Quedan por validar gestos nativos, áreas seguras y apariencia en dispositivos físicos Android/iOS; las pruebas unitarias no acreditan compatibilidad completa con cada SDK de Expo.
 
@@ -60,6 +60,10 @@ npm publish --access public
 ```
 
 Las dependencias de desarrollo heredan avisos npm de `braces` y `sprintf-js` mediante las herramientas Jest/Metro; sus últimas versiones publicadas no los resuelven. No se agrega ni empaqueta ninguna dependencia de ejecución. Revisar `npm audit` antes de publicar; no forzar una bajada de React Native o Jest para ocultar el informe.
+
+### Cambios en 2.1.2
+
+iOS: el modal nativo ahora admite horizontal, así que ya no gira a vertical una app que está en horizontal. Android: el botón Atrás ahora cierra el overlay en lugar de salir de la pantalla.
 
 ### Cambios en 2.1.1
 

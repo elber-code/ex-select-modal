@@ -1,6 +1,6 @@
 {
   "name": "@elberpg/ex-select-modal",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Composable scroll-based column selector with modal shells for React Native / Expo",
   "main": "./lib/index.cjs",
   "module": "./lib/index.mjs",
